@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Recipe } from '../recipes/types.ts';
 import type { GroceryItem } from '../grocery/types.ts';
-import { addToPantry, useRecipe, removeFromPantry } from './pantry.ts';
+import { addToPantry, cookRecipe, removeFromPantry } from './pantry.ts';
 import { normalizeName } from './normalize.ts';
 import { subtractPantry } from './subtractPantry.ts';
 import { suggestRecipes } from './suggestRecipes.ts';
@@ -62,8 +62,8 @@ test('suggestRecipes ranks makeable first, ignores staples, hides far-off recipe
   assert.deepEqual(s[1].missing, [{ name: 'milk', quantity: 0.5, unit: 'cup' }]);
 });
 
-test('useRecipe subtracts and removes empties', () => {
+test('cookRecipe subtracts and removes empties', () => {
   const pantry = [p('egg', 2, null), p('flour', 3, 'cup'), p('butter', null, null)];
-  const after = useRecipe(pantry, recipe('r', 'x', [[2, null, 'eggs'], [8, 'tbsp', 'flour'], [1, 'tbsp', 'butter']]));
+  const after = cookRecipe(pantry, recipe('r', 'x', [[2, null, 'eggs'], [8, 'tbsp', 'flour'], [1, 'tbsp', 'butter']]));
   assert.deepEqual(after.map((i) => [i.name, i.quantity]), [['flour', 2.5], ['butter', null]]);
 });
