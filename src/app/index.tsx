@@ -62,6 +62,14 @@ export default function RecipeListScreen() {
         )}
       />
       <View style={styles.bottom}>
+        <View style={styles.links}>
+          <Pressable hitSlop={8} onPress={() => router.push('/plan')}>
+            <Text style={shared.linkText}>Plan next week</Text>
+          </Pressable>
+          <Pressable hitSlop={8} onPress={() => router.push('/grocery')}>
+            <Text style={shared.linkText}>Grocery list</Text>
+          </Pressable>
+        </View>
         <Pressable style={shared.button} onPress={() => router.push('/edit/new')}>
           <Text style={shared.buttonText}>Add recipe</Text>
         </Pressable>
@@ -73,6 +81,7 @@ export default function RecipeListScreen() {
 const styles = StyleSheet.create({
   top: { paddingHorizontal: 16, paddingTop: 12 },
   bottom: { padding: 16, paddingBottom: 32, borderTopWidth: 1, borderTopColor: colors.border },
+  links: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 12 },
   card: {
     backgroundColor: colors.card,
     borderRadius: 10,
