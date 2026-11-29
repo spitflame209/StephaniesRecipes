@@ -23,7 +23,15 @@
     },
     "scheme": "stephaniesrecipes",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick screenshots or photos of recipes to add them to Stephanie's Recipes.",
+          "cameraPermission": "Take a photo of a recipe to add it to Stephanie's Recipes.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

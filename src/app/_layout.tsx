@@ -28,6 +28,7 @@ export default function RootLayout() {
         />
         <Stack.Screen name="recipe/[id]" options={{ title: 'Recipe' }} />
         <Stack.Screen name="edit/[id]" options={{ title: 'Edit recipe' }} />
+        <Stack.Screen name="scan" options={{ title: 'Scan a recipe' }} />
         <Stack.Screen name="plan" options={{ title: 'Next week' }} />
         <Stack.Screen name="plan-pick" options={{ title: 'Add a meal' }} />
         <Stack.Screen name="grocery" options={{ title: 'Grocery list' }} />

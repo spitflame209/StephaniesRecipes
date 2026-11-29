@@ -13,6 +13,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { getRecipe, saveRecipe } from '../../recipes/storage';
 import { formatQuantity, parseQuantity } from '../../recipes/quantity';
 import { emptyRecipe, newId, type Recipe } from '../../recipes/types';
+import { clearPendingScan, peekPendingScan } from '../../scan/pendingScan';
 import { colors, shared } from '../../components/theme';
 
 /** While editing, amounts stay as typed text ("1 1/2") and are parsed on save. */
@@ -86,8 +87,10 @@ function fromDraft(base: Recipe, d: Draft): Recipe {
 }
 
 export default function EditRecipeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const isNew = id === 'new';
+  const scan = isNew && from === 'scan' ? peekPendingScan() : null;
+  const [showScanText, setShowScanText] = useState(false);
   const [base, setBase] = useState<Recipe | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState('');
@@ -95,6 +98,12 @@ export default function EditRecipeScreen() {
   useEffect(() => {
     (async () => {
       const r = isNew ? emptyRecipe() : ((await getRecipe(id)) ?? emptyRecipe());
+      // Coming from the scan screen: start from what was read off the picture.
+      if (scan) {
+        Object.assign(r, scan.recipe);
+        if (r.ingredients.length === 0) r.ingredients = emptyRecipe().ingredients;
+        if (r.steps.length === 0) r.steps = [''];
+      }
       setBase(r);
       setDraft(toDraft(r));
     })();
@@ -125,7 +134,12 @@ export default function EditRecipeScreen() {
       return;
     }
     const saved = await saveRecipe(fromDraft(base, draft));
-    if (isNew) router.replace(`/recipe/${saved.id}`);
+    if (scan) {
+      // Leave the scan screen out of the back stack.
+      clearPendingScan();
+      router.dismissTo('/');
+      router.push(`/recipe/${saved.id}`);
+    } else if (isNew) router.replace(`/recipe/${saved.id}`);
     else router.back();
   };
 
@@ -145,6 +159,25 @@ export default function EditRecipeScreen() {
         }}
       />
       <ScrollView contentContainerStyle={shared.content} keyboardShouldPersistTaps="handled">
+        {scan && (
+          <View style={styles.scanBanner}>
+            <Text style={styles.scanTitle}>Check this before saving</Text>
+            <Text style={styles.scanBody}>
+              This was read from a picture, so some words or amounts may be off. Compare it with
+              the original and fix anything that looks wrong.
+            </Text>
+            <Pressable onPress={() => setShowScanText(!showScanText)} hitSlop={8}>
+              <Text style={[shared.linkText, styles.scanToggle]}>
+                {showScanText ? 'Hide the text that was read' : 'Show the text that was read'}
+              </Text>
+            </Pressable>
+            {showScanText && (
+              <Text style={styles.scanText} selectable>
+                {scan.text}
+              </Text>
+            )}
+          </View>
+        )}
         <Text style={shared.label}>Name</Text>
         <TextInput
           style={shared.input}
@@ -332,4 +365,16 @@ const styles = StyleSheet.create({
   stepNumber: { width: 24, paddingTop: 10, fontSize: 16, fontWeight: '700', color: colors.accent },
   multiline: { minHeight: 64, textAlignVertical: 'top' },
   error: { color: colors.danger, fontSize: 15, marginTop: 16 },
+  scanBanner: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+  },
+  scanTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  scanBody: { fontSize: 14, color: colors.muted, marginTop: 4, lineHeight: 20 },
+  scanToggle: { fontSize: 15, marginTop: 8 },
+  scanText: { fontSize: 13, color: colors.text, marginTop: 8, lineHeight: 18 },
 });
