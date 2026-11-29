@@ -23,7 +23,19 @@ Recipes are saved on the phone for now.
 
 1. Install **Node.js 22** on your computer, then in this folder run `npm install`.
 2. Install the **Expo Go** app on your phone (App Store or Google Play).
-3. Run `npm start` and scan the QR code with your phone's camera (iPhone) or Expo Go (Android).
+3. Run `npx expo start --go` and scan the QR code with your phone's camera (iPhone) or Expo Go (Android).
+
+Expo Go can't run photo scanning (it needs on-device text recognition), so Scan a recipe takes pasted text there.
+
+### Install the full app
+
+Builds run in the cloud with [EAS](https://docs.expo.dev/build/introduction/); `eas.json` holds the profiles.
+
+1. `npm install --global eas-cli`, then `eas login` and `eas init` (once).
+2. Android (free): `eas build --platform android --profile preview`, then open the link on the phone to install the `.apk`.
+3. iPhone (needs a $99/year Apple Developer account): `eas device:create` for each iPhone, then `eas build --platform ios --profile preview`. Turn on Developer Mode on the phone (Settings > Privacy & Security).
+
+The `development` profile builds a dev client for working on the app with `npx expo start`.
 
 ### For developers
 
