@@ -1,6 +1,6 @@
-import type { GroceryItem } from '../grocery/types';
-import type { PantryItem } from './types';
-import { indexPantry, shortfall } from './match';
+import type { GroceryItem } from '../grocery/types.ts';
+import type { PantryItem } from './types.ts';
+import { indexPantry, shortfall } from './match.ts';
 
 /**
  * Removes what you already have from an aggregated grocery list.

@@ -1,12 +1,13 @@
+/// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Recipe } from '../../recipes/types';
-import type { GroceryItem } from '../../grocery/types';
-import { addToPantry, useRecipe, removeFromPantry } from '../pantry';
-import { normalizeName } from '../normalize';
-import { subtractPantry } from '../subtractPantry';
-import { suggestRecipes } from '../suggestRecipes';
-import type { PantryItem } from '../types';
+import type { Recipe } from '../recipes/types.ts';
+import type { GroceryItem } from '../grocery/types.ts';
+import { addToPantry, useRecipe, removeFromPantry } from './pantry.ts';
+import { normalizeName } from './normalize.ts';
+import { subtractPantry } from './subtractPantry.ts';
+import { suggestRecipes } from './suggestRecipes.ts';
+import type { PantryItem } from '../types.ts';
 
 const recipe = (id: string, title: string, ings: [number | null, string | null, string][]): Recipe => ({
   id, title, servings: null, prepMinutes: null, cookMinutes: null, steps: [], notes: '', createdAt: '', updatedAt: '',

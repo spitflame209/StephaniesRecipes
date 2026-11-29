@@ -1,8 +1,8 @@
-import type { Recipe } from '../recipes/types';
-import { convert, normalizeUnit } from '../grocery/units';
-import type { PantryItem } from './types';
-import { normalizeName } from './normalize';
-import { round } from './match';
+import type { Recipe } from '../recipes/types.ts';
+import { convert, normalizeUnit } from '../grocery/units.ts';
+import type { PantryItem } from './types.ts';
+import { normalizeName } from './normalize.ts';
+import { round } from './match.ts';
 
 export type PantryInput = { name: string; quantity: number | null; unit: string | null };
 

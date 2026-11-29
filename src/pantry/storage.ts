@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PantryItem } from './types';
+import type { PantryItem } from './types.ts';
 
 const KEY = 'pantry:v1';
 

@@ -1,5 +1,5 @@
-import { convert } from '../grocery/units';
-import type { PantryItem } from './types';
+import { convert } from '../grocery/units.ts';
+import type { PantryItem } from './types.ts';
 
 /**
  * How much of `needQty needUnit` the pantry still lacks.

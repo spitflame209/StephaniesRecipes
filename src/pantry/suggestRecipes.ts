@@ -1,8 +1,8 @@
-import type { Recipe } from '../recipes/types';
-import { normalizeUnit } from '../grocery/units';
-import type { PantryItem } from './types';
-import { indexPantry, shortfall } from './match';
-import { DEFAULT_STAPLES, normalizeName } from './normalize';
+import type { Recipe } from '../recipes/types.ts';
+import { normalizeUnit } from '../grocery/units.ts';
+import type { PantryItem } from './types.ts';
+import { indexPantry, shortfall } from './match.ts';
+import { DEFAULT_STAPLES, normalizeName } from './normalize.ts';
 
 export type MissingIngredient = { name: string; quantity: number | null; unit: string | null };
 
