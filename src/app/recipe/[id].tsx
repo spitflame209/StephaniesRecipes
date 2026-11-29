@@ -5,6 +5,9 @@ import { deleteRecipe, getRecipe } from '../../recipes/storage';
 import { formatIngredient } from '../../recipes/quantity';
 import type { Recipe } from '../../recipes/types';
 import { colors, shared } from '../../components/theme';
+import { loadPantry, savePantry } from '../../pantry/storage';
+import { cookRecipe } from '../../pantry/pantry';
+import type { PantryItem } from '../../pantry/types';
 
 function confirm(message: string, onYes: () => void) {
   if (Platform.OS === 'web') {
@@ -20,10 +23,15 @@ function confirm(message: string, onYes: () => void) {
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
+  // Pantry as it was before "I cooked this", so the change can be undone.
+  const [beforeCooking, setBeforeCooking] = useState<PantryItem[] | null>(null);
+  const [cookedMessage, setCookedMessage] = useState('');
 
   useFocusEffect(
     useCallback(() => {
       getRecipe(id).then((r) => setRecipe(r ?? null));
+      setBeforeCooking(null);
+      setCookedMessage('');
     }, [id]),
   );
 
@@ -42,6 +50,29 @@ export default function RecipeScreen() {
     recipe.cookMinutes ? `Cook ${recipe.cookMinutes} min` : null,
   ].filter(Boolean);
   const steps = recipe.steps.filter((s) => s.trim() !== '');
+
+  const cooked = async () => {
+    const pantry = await loadPantry();
+    const after = cookRecipe(pantry, recipe);
+    await savePantry(after);
+    setBeforeCooking(pantry);
+    const changed = pantry.filter((p) => {
+      const now = after.find((a) => a.id === p.id);
+      return !now || now.quantity !== p.quantity;
+    }).length;
+    setCookedMessage(
+      changed === 0
+        ? 'Nothing in your pantry needed updating.'
+        : `Took ${changed} ingredient${changed === 1 ? '' : 's'} out of your pantry.`,
+    );
+  };
+
+  const undoCooked = async () => {
+    if (!beforeCooking) return;
+    await savePantry(beforeCooking);
+    setBeforeCooking(null);
+    setCookedMessage('Undone. Your pantry is back as it was.');
+  };
 
   return (
     <ScrollView style={shared.screen} contentContainerStyle={shared.content}>
@@ -84,6 +115,19 @@ export default function RecipeScreen() {
         </>
       )}
 
+      <View style={styles.cooked}>
+        {beforeCooking ? (
+          <Pressable style={styles.secondary} onPress={undoCooked}>
+            <Text style={shared.linkText}>Undo</Text>
+          </Pressable>
+        ) : (
+          <Pressable style={shared.button} onPress={cooked}>
+            <Text style={shared.buttonText}>I cooked this</Text>
+          </Pressable>
+        )}
+        {cookedMessage !== '' && <Text style={styles.cookedMessage}>{cookedMessage}</Text>}
+      </View>
+
       <Pressable
         style={styles.delete}
         onPress={() =>
@@ -107,6 +151,9 @@ const styles = StyleSheet.create({
   stepNumber: { width: 28, fontSize: 16, fontWeight: '700', color: colors.accent },
   body: { flex: 1, fontSize: 16, lineHeight: 23, color: colors.text },
   muted: { fontSize: 16, color: colors.muted },
+  cooked: { marginTop: 32, gap: 8 },
+  secondary: { alignItems: 'center', padding: 12, borderWidth: 1, borderColor: colors.accent, borderRadius: 8 },
+  cookedMessage: { textAlign: 'center', fontSize: 15, color: colors.muted },
   delete: { marginTop: 40, alignItems: 'center', padding: 12 },
   deleteText: { color: colors.danger, fontSize: 16, fontWeight: '600' },
 });

@@ -55,7 +55,7 @@ export function addGroceriesToPantry(pantry: PantryItem[], bought: PantryInput[]
  * Items that hit zero are removed. Items with unknown amount are left alone.
  * GUESS: we don't auto-remove "have some" items, since we can't know if you ran out.
  */
-export function useRecipe(pantry: PantryItem[], recipe: Recipe): PantryItem[] {
+export function cookRecipe(pantry: PantryItem[], recipe: Recipe): PantryItem[] {
   let next = pantry;
   for (const ing of recipe.ingredients) {
     const name = normalizeName(ing.name);
