@@ -109,8 +109,11 @@ export function formatItem(it: GroceryItem): string {
   if (frac < 0.02) qty = String(whole);
   else if (f) qty = whole ? `${whole} ${f[1]}` : f[1];
   else qty = String(Math.round(it.quantity * 100) / 100);
-  return it.unit ? `${qty} ${it.unit} ${it.name}` : `${qty} ${it.quantity > 1 ? plural(it.name) : it.name}`;
+  const unit = it.unit && it.quantity > 1 && PLURAL_UNITS.has(it.unit) ? `${it.unit}s` : it.unit;
+  return unit ? `${qty} ${unit} ${it.name}` : `${qty} ${it.quantity > 1 ? plural(it.name) : it.name}`;
 }
+
+const PLURAL_UNITS = new Set(['cup', 'pint', 'quart', 'gallon']);
 
 /** Display-only plural for counted items: "6 eggs", "2 tomatoes". */
 function plural(name: string): string {

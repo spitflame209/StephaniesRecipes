@@ -57,3 +57,34 @@ export function mealsOn(plan: MealPlan, date: string): MealPlanEntry[] {
   const order: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
   return plan.entries.filter((e) => e.date === date).sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
 }
+
+export function setServings(plan: MealPlan, entryId: string, servings: number | undefined): MealPlan {
+  return { ...plan, entries: plan.entries.map((e) => (e.id === entryId ? { ...e, servings } : e)) };
+}
+
+/** True once every day of the plan's week is in the past. */
+export function isPastWeek(plan: MealPlan, today = new Date()): boolean {
+  const [y, m, d] = plan.weekStart.split('-').map(Number);
+  const end = new Date(y, m - 1, d + 7);
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return start >= end;
+}
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Sunday, Dec 6" */
+export function dayLabel(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return `${DAY_NAMES[date.getDay()]}, ${MONTHS[m - 1]} ${d}`;
+}
+
+/** The 7 dates of the plan's week. */
+export function weekDates(plan: MealPlan): string[] {
+  const [y, m, d] = plan.weekStart.split('-').map(Number);
+  return Array.from({ length: 7 }, (_, i) => {
+    const x = new Date(y, m - 1, d + i);
+    return toIso(x);
+  });
+}
