@@ -140,7 +140,7 @@ describe('check-off', () => {
 
 describe('formatItem', () => {
   it('shows fractions', () => {
-    expect(formatItem({ id: 'x', name: 'milk', quantity: 1.25, unit: 'cup', checked: false, recipeIds: [] })).toBe('1 1/4 cup milk');
+    expect(formatItem({ id: 'x', name: 'milk', quantity: 1.25, unit: 'cup', checked: false, recipeIds: [] })).toBe('1 1/4 cups milk');
     expect(formatItem({ id: 'y', name: 'egg', quantity: 6, unit: null, checked: false, recipeIds: [] })).toBe('6 eggs');
   });
 });
