@@ -7,7 +7,7 @@ import { addToPantry, useRecipe, removeFromPantry } from './pantry.ts';
 import { normalizeName } from './normalize.ts';
 import { subtractPantry } from './subtractPantry.ts';
 import { suggestRecipes } from './suggestRecipes.ts';
-import type { PantryItem } from '../types.ts';
+import type { PantryItem } from './types.ts';
 
 const recipe = (id: string, title: string, ings: [number | null, string | null, string][]): Recipe => ({
   id, title, servings: null, prepMinutes: null, cookMinutes: null, steps: [], notes: '', createdAt: '', updatedAt: '',
