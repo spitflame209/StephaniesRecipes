@@ -1,8 +1,25 @@
-import { buildGroceryList, formatItem, rebuildKeepingChecks, sortForShopping, toggleChecked } from '../buildGroceryList';
-import { convert, normalizeUnit } from '../units';
-import { normalizeName } from '../names';
-import type { Recipe } from '../types';
-import { type MealPlan, nextWeekDates } from '../../plan/mealPlan';
+/// <reference types="node" />
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGroceryList, formatItem, rebuildKeepingChecks, sortForShopping, toggleChecked } from './buildGroceryList.ts';
+import { convert, normalizeUnit } from './units.ts';
+import { normalizeName } from './names.ts';
+import type { Recipe } from './types.ts';
+import { type MealPlan, nextWeekDates } from '../plan/mealPlan.ts';
+
+
+// Small jest-style matcher on top of node:assert, to keep the cases readable.
+const expect = (a: any) => ({
+  toBe: (b: unknown) => assert.strictEqual(a, b),
+  toBeNull: () => assert.strictEqual(a, null),
+  toEqual: (b: unknown) => assert.deepStrictEqual(a, b),
+  toBeCloseTo: (b: number, digits = 2) => assert.ok(Math.abs(a - b) < 10 ** -digits / 2, `${a} is not close to ${b}`),
+  toHaveLength: (n: number) => assert.strictEqual(a.length, n),
+  toMatchObject: (o: Record<string, unknown>) => {
+    assert.ok(a, 'expected an object, got undefined');
+    for (const k in o) assert.deepStrictEqual(a[k], o[k], `${k} in ${JSON.stringify(a)}`);
+  },
+});
 
 const pancakes: Recipe = {
   id: 'pancakes',
