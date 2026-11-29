@@ -4,6 +4,8 @@ import { useFocusEffect } from 'expo-router';
 import { listRecipes } from '../recipes/storage';
 import { buildGroceryList, formatItem, rebuildKeepingChecks, sortForShopping, toggleChecked } from '../grocery/buildGroceryList';
 import type { GroceryItem } from '../grocery/types';
+import { loadPantry } from '../pantry/storage';
+import { subtractPantry } from '../pantry/subtractPantry';
 import { loadGroceryList, loadPlan, saveGroceryList } from '../plan/storage';
 import { colors, shared } from '../components/theme';
 
@@ -15,8 +17,9 @@ export default function GroceryListScreen() {
   useFocusEffect(
     useCallback(() => {
       (async () => {
-        const [plan, recipes, previous] = await Promise.all([loadPlan(), listRecipes(), loadGroceryList()]);
-        const next = rebuildKeepingChecks(previous, buildGroceryList(plan, recipes));
+        const [plan, recipes, previous, pantry] = await Promise.all([loadPlan(), listRecipes(), loadGroceryList(), loadPantry()]);
+        // Take off anything already in the pantry, or reduce it to the amount still needed.
+        const next = rebuildKeepingChecks(previous, subtractPantry(buildGroceryList(plan, recipes), pantry));
         setTitles(new Map(recipes.map((r) => [r.id, r.title])));
         setItems(next);
         saveGroceryList(next);

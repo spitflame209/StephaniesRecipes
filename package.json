@@ -28,7 +28,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/recipes/*.test.ts src/grocery/*.test.ts"
+    "test": "node --experimental-strip-types --test src/*/*.test.ts"
   },
   "private": true
 }
