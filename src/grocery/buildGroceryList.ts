@@ -1,7 +1,7 @@
-import type { GroceryItem, Recipe } from './types';
-import { normalizeName } from './names';
-import { bestUnit, isMetric, normalizeUnit, roundQty, toBase, unitFamily } from './units';
-import type { MealPlan } from '../plan/mealPlan';
+import type { GroceryItem, Recipe } from './types.ts';
+import { normalizeName } from './names.ts';
+import { bestUnit, isMetric, normalizeUnit, roundQty, toBase, unitFamily } from './units.ts';
+import type { MealPlan } from '../plan/mealPlan.ts';
 
 interface Bucket {
   name: string;
