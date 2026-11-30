@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroceryList, formatItem, rebuildKeepingChecks, sortForShopping, toggleChecked } from './buildGroceryList.ts';
+import { asBought, buildGroceryList, checkOff, formatItem, rebuildKeepingChecks, sortForShopping, toggleChecked } from './buildGroceryList.ts';
 import { convert, normalizeUnit } from './units.ts';
 import { normalizeName } from './names.ts';
 import type { Recipe } from './types.ts';
@@ -150,5 +150,34 @@ describe('nextWeekDates', () => {
     // 2026-11-29 is a Sunday, so "next week" starts 2026-12-06
     expect(nextWeekDates(new Date(2026, 10, 29))[0]).toBe('2026-12-06');
     expect(nextWeekDates(new Date(2026, 11, 2))).toEqual(['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12']);
+  });
+});
+
+describe('bought amounts', () => {
+  const eggs = { id: 'egg|count', name: 'egg', quantity: 4, unit: null, checked: false, recipeIds: ['pancakes'] };
+
+  it('checkOff records the amount bought and asBought uses it', () => {
+    const [item] = checkOff([eggs], 'egg|count', 12);
+    expect(item).toMatchObject({ checked: true, bought: 12, quantity: 4 });
+    expect(asBought(item).quantity).toBe(12);
+  });
+
+  it('keeps the bought amount when the list is rebuilt', () => {
+    const before = checkOff([eggs], 'egg|count', 12);
+    const [after] = rebuildKeepingChecks(before, [{ ...eggs, quantity: 6 }]);
+    expect(after).toMatchObject({ checked: true, bought: 12, quantity: 6 });
+  });
+
+  it('unchecking forgets the bought amount', () => {
+    const [item] = toggleChecked(checkOff([eggs], 'egg|count', 12), 'egg|count');
+    expect(item.checked).toBe(false);
+    expect(item.bought).toBe(undefined);
+  });
+
+  it('checkOff with no amount just checks the item', () => {
+    const [item] = checkOff([eggs], 'egg|count', null);
+    expect(item.checked).toBe(true);
+    expect(item.bought).toBe(undefined);
+    expect(asBought(item).quantity).toBe(4);
   });
 });

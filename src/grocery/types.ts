@@ -20,6 +20,8 @@ export interface GroceryItem {
   quantity: number | null;
   unit: string | null; // canonical unit, null for plain counts
   checked: boolean;
+  /** Amount actually bought (same unit as the line), set when checking off. Survives rebuilds. */
+  bought?: number;
   recipeIds: string[];
   /** set when the same item could not be merged (e.g. "2 cups" + "1 lb" of cheese) */
   note?: string;

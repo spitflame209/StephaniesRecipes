@@ -79,18 +79,43 @@ export function buildGroceryList(plan: MealPlan, recipes: Recipe[]): GroceryItem
   return items.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Toggle check-off. Returns a new list (immutable, so it works with React state). */
+/** Toggle check-off. Returns a new list (immutable, so it works with React state). Unchecking forgets the bought amount. */
 export function toggleChecked(items: GroceryItem[], id: string): GroceryItem[] {
-  return items.map((it) => (it.id === id ? { ...it, checked: !it.checked } : it));
+  return items.map((it) => {
+    if (it.id !== id) return it;
+    if (it.checked) {
+      const { bought: _, ...rest } = it;
+      return { ...rest, checked: false };
+    }
+    return { ...it, checked: true };
+  });
+}
+
+/** Check an item off, recording how much was actually bought (in the line's unit). */
+export function checkOff(items: GroceryItem[], id: string, bought: number | null): GroceryItem[] {
+  return items.map((it) => {
+    if (it.id !== id) return it;
+    const { bought: _, ...rest } = it;
+    return bought === null ? { ...rest, checked: true } : { ...rest, checked: true, bought };
+  });
+}
+
+/** The line as it was actually bought: the bought amount replaces the list amount. */
+export function asBought(it: GroceryItem): GroceryItem {
+  return it.bought === undefined ? it : { ...it, quantity: it.bought };
 }
 
 /**
- * Rebuild after the plan changes but keep check marks the user already made,
- * matched by item id.
+ * Rebuild after the plan changes but keep check marks (and bought amounts)
+ * the user already made, matched by item id.
  */
 export function rebuildKeepingChecks(previous: GroceryItem[], next: GroceryItem[]): GroceryItem[] {
-  const checked = new Set(previous.filter((i) => i.checked).map((i) => i.id));
-  return next.map((it) => (checked.has(it.id) ? { ...it, checked: true } : it));
+  const checked = new Map(previous.filter((i) => i.checked).map((i) => [i.id, i]));
+  return next.map((it) => {
+    const prev = checked.get(it.id);
+    if (!prev) return it;
+    return prev.bought === undefined ? { ...it, checked: true } : { ...it, checked: true, bought: prev.bought };
+  });
 }
 
 /** Unchecked first, checked sink to the bottom. */
